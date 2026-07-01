@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тест для героев офиса! 📉📈</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Летающие офисные иконки */
+        .office-icon {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 26px;
+            animation: float 6s linear infinite;
+            bottom: -50px;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(9, 132, 227, 0.2);
+            text-align: center;
+            position: relative;
+            width: 340px;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(116, 185, 255, 0.5);
+            z-index: 10;
+        }
+
+        h2 {
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-size: 20px;
+            line-height: 1.5;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+            height: 60px;
+        }
+
+        button {
+            padding: 12px 22px;
+            font-size: 14px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #0984e3, #74b9ff);
+            color: white;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #noBtn {
+            background-color: #b2bec3;
+            color: #2d3436;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body>
+
+<div class="box" id="mainBox">
+    <h2 id="question">Вопрос 1: Вы сегодня устали... Может, пока шеф не видит, тихонько сбежим с работы пораньше? 🏃‍♂️🤫</h2>
+    <div class="btn-container" id="btnContainer">
+        <button id="yesBtn" onclick="yesBtnClicked(event)" onmouseover="flyAwayYes(event)" ontouchstart="flyAwayYes(event)">Погнали, я готов! 🚗</button>
+        <button id="noBtn" onclick="noBtnClicked(event)" onmouseover="flyAwayNo(event)" ontouchstart="flyAwayNo(event)">Нет, сижу до 18:00 🥺</button>
+    </div>
+</div>
+
+<script>
+    // Генерация весёлых иконок
+    const icons = ['🏃‍♂️', '☕', '💻', '🍛', '😴', '💰', '📉'];
+    function createIcon() {
+        const icon = document.createElement('div');
+        icon.classList.add('office-icon');
+        icon.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+        icon.style.left = Math.random() * 100 + 'vw';
+        icon.style.animationDuration = Math.random() * 4 + 4 + 's';
+        icon.style.fontSize = Math.random() * 20 + 15 + 'px';
+        document.body.appendChild(icon);
+        setTimeout(() => { icon.remove(); }, 6000);
+    }
+    setInterval(createIcon, 400);
+
+    // Список шуточных вопросов на русском языке
+    const questions = [
+        { q: "Вопрос 1: Вы сегодня устали... Может, пока шеф не видит, тихонько сбежим с работы пораньше? 🏃‍♂️🤫", yes: "Погнали, я готов! 🚗", no: "Нет, сижу до 18:00 🥺" },
+        { q: "Вопрос 2: Вы так серьезно смотрите в монитор, но в мыслях уже планируете пятничный плов? 🍛🤤", yes: "Да, и побольше мяса! 🥩", no: "Нет, только биржевой контракт 📈" },
+        { q: "Вопрос 3: Если скажут: 'Система зависла, все домой, а зарплату подняли в два раза' — поверите? 🤩💸", yes: "Ура-а, верю! 🎉", no: "Мне это просто снится 🛌" },
+        { q: "Вопрос 4: Кто у нас самый крутой сотрудник, способный 'разрулить' любую проблему с закупками? 🏆📲", yes: "Конечно же я! 😎", no: "Кто-то другой..." }
+    ];
+
+    let currentStep = 0;
+
+    function resetButtons() {
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        
+        yesBtn.style.position = 'static';
+        yesBtn.style.transform = 'none';
+        noBtn.style.position = 'static';
+        noBtn.style.transform = 'none';
+    }
+
+    function nextQuestion() {
+        currentStep++;
+        resetButtons();
+
+        const qText = document.getElementById('question');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+
+        qText.innerText = questions[currentStep].q;
+        yesBtn.innerText = questions[currentStep].yes;
+        noBtn.innerText = questions[currentStep].no;
+    }
+
+    function yesBtnClicked(event) {
+        if (currentStep < 3) {
+            event.preventDefault();
+            flyAwayYes(event);
+        } else {
+            showFinalMessage();
+        }
+    }
+
+    function noBtnClicked(event) {
+        if (currentStep === 3) {
+            event.preventDefault();
+            flyAwayNo(event);
+        } else {
+            nextQuestion();
+        }
+    }
+
+    function flyAwayYes(event) {
+        if (currentStep < 3) {
+            if (event) event.preventDefault(); 
+            const yesBtn = document.getElementById('yesBtn');
+            boxInsideMove(yesBtn);
+        }
+    }
+
+    function flyAwayNo(event) {
+        if (currentStep === 3) {
+            if (event) event.preventDefault(); 
+            const noBtn = document.getElementById('noBtn');
+            boxInsideMove(noBtn);
+        }
+    }
+
+    // Движение кнопок строго внутри белого бокса
+    function boxInsideMove(element) {
+        const container = document.getElementById('btnContainer');
+        
+        const maxX = container.clientWidth - element.offsetWidth;
+        const maxY = container.clientHeight - element.offsetHeight;
+        
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * (maxY + 10)) - 5; 
+        
+        element.style.position = 'absolute';
+        element.style.left = randomX + 'px';
+        element.style.top = randomY + 'px';
+    }
+
+    function showFinalMessage() {
+        const box = document.getElementById('mainBox');
+        box.innerHTML = `
+            <h2 style="color: #0984e3;">Гордость и герой нашего офиса! 🏆🔥</h2>
+            <p style="font-size: 15px; color: #2d3436; font-weight: 500; line-height: 1.6; text-align: justify;">
+                Поздравляем! Вы не просто ценный сотрудник сферы закупок, но и человек, который держит настроение всей команды! <br><br>
+                Хоть мы и не отпустили вас с работы раньше, но если на вашем лице появилась улыбка — наша цель достигнута. Желаем успехов в работе, продуктивности и всегда отличного настроения! 💪🚀
+            </p>
+        `;
+    }
+</script>
+
+</body>
+</html>
